@@ -1,15 +1,21 @@
+import "server-only";
+
 import {
   DEFAULT_CONTENT_METADATA,
   type ContentSection,
 } from "@/src/config/contentMetadata";
 
-import {
-  fetchPublishedContentMetadata,
+import type {
+  ManagedContentMetadata,
 } from "@/src/lib/api/contentMetadata";
 
 import {
   getStaticContentList,
 } from "@/src/lib/content/getStaticContentList";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://api.second-advent-ministries.co.ke";
 
 function normalizeSlug(value: string): string {
   return value.trim().toLowerCase();
@@ -34,11 +40,40 @@ function cloneDefaultMetadata(): ContentSection[] {
   }));
 }
 
+async function fetchPublicMetadata(): Promise<ManagedContentMetadata> {
+  const response = await fetch(
+    `${API_URL}/api/content/metadata`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      next: {
+        revalidate: 300,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch content metadata: ${response.status}`
+    );
+  }
+
+  const result = await response.json();
+
+  if (!result.success || !result.data) {
+    throw new Error("Invalid content metadata response.");
+  }
+
+  return result.data as ManagedContentMetadata;
+}
+
 export async function getPublicContentMetadata(): Promise<
   ContentSection[]
 > {
   try {
-    const managed = await fetchPublishedContentMetadata();
+    const managed = await fetchPublicMetadata();
 
     const sections: ContentSection[] = [];
 
@@ -93,12 +128,10 @@ export async function getPublicContentMetadata(): Promise<
         sections.push(section);
       }
 
-      // Prefer the image configured in managed metadata.
       if (managedSection.heroImage) {
         section.heroImage = managedSection.heroImage;
       }
 
-      // Prefer the managed display name for custom sections.
       if (
         !DEFAULT_CONTENT_METADATA.some(
           (item) => normalizeSlug(item.slug) === slug
@@ -155,13 +188,10 @@ export async function getPublicContentMetadata(): Promise<
         );
 
         if (existingCategory) {
-          // Preserve the configured default name but allow its
-          // image to be overridden by managed metadata.
           if (category.heroImage) {
             existingCategory.heroImage = category.heroImage;
           }
 
-          // Use the managed name for custom categories.
           const isDefaultCategory =
             DEFAULT_CONTENT_METADATA.some(
               (defaultSection) =>
@@ -197,7 +227,6 @@ export async function getPublicContentMetadata(): Promise<
       error
     );
 
-    // Preserve the existing static-site fallback.
     return cloneDefaultMetadata();
   }
 }

@@ -15,6 +15,7 @@ export interface PublicContentListItem {
   section: ManagedContentSection;
   order?: number;
   source: "static" | "managed";
+  lastModified?: Date;
 }
 
 interface GetPublicContentListOptions {
@@ -78,6 +79,7 @@ export async function getPublicContentList({
         category: content.category,
         section: content.section,
         source: "static",
+        lastModified: content.lastModified,
       }));
 
   const normalizedManagedContent: PublicContentListItem[] =
@@ -91,19 +93,33 @@ export async function getPublicContentList({
       section: content.section,
       order: content.order,
       source: "managed",
+      lastModified:
+        getValidDate(content.updatedAt) ??
+        getValidDate(content.publishedAt) ??
+        getValidDate(content.createdAt),
     }));
 
   return sortContentByOrder(
-  [
-    ...normalizedManagedContent,
-    ...normalizedStaticContent,
-  ],
-  {
-    section,
-    category,
-  }
-);
+    [
+      ...normalizedManagedContent,
+      ...normalizedStaticContent,
+    ],
+    {
+      section,
+      category,
+    }
+  );
+}
 
+function getValidDate(value?: string): Date | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
 
 function createContentKey(
   section: ManagedContentSection,
@@ -115,5 +131,4 @@ function createContentKey(
     category?.trim().toLowerCase() ?? "",
     slug.trim().toLowerCase(),
   ].join(":");
-}
 }

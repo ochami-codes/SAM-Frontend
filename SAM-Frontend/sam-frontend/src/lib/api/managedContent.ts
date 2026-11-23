@@ -5,6 +5,11 @@ export type ManagedContentSection = string;
 export type ManagedContentStatus =
   | "draft"
   | "published";
+  export interface ManagedContentSeo {
+  title?: string;
+  description?: string;
+  image?: string;
+}
 
 export type ManagedContentIdentifier =
   | {
@@ -41,6 +46,7 @@ export interface ManagedContent {
   description?: string;
   content: string;
   heroImage?: string;
+  seo?: ManagedContentSeo;
   order?: number;
   status: ManagedContentStatus;
   createdBy: string;
@@ -57,6 +63,7 @@ export interface CreateManagedContentData {
   category?: string;
   content: string;
   heroImage?: string;
+  seo?: ManagedContentSeo;
   order?: number;
   status?: ManagedContentStatus;
 }

@@ -4,6 +4,11 @@ import type { ManagedContentSection } from "@/src/lib/api/managedContent";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+export interface ManagedContentSeo {
+  title?: string;
+  description?: string;
+  image?: string;
+}
 export interface PublishedManagedContent {
 id: string;
 title: string;
@@ -11,6 +16,7 @@ slug: string;
 section: ManagedContentSection;
 category?: string;
 content: string;
+seo?: ManagedContentSeo;
 description?: string;
 heroImage?: string;
 order?: number;
@@ -24,6 +30,7 @@ interface PublishedManagedContentResponse {
 success: boolean;
 data: PublishedManagedContent;
 }
+
 
 export async function getPublishedManagedContent(
 section: ManagedContentSection,

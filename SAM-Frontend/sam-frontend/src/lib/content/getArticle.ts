@@ -2,7 +2,7 @@ import "server-only";
 
 import fs from "fs/promises";
 import path from "path";
-
+import type { ManagedContentSeo } from "./getPublishedManagedContent";
 import type { ManagedContentSection } from "@/src/lib/api/managedContent";
 import { getPublishedManagedContent } from "./getPublishedManagedContent";
 
@@ -12,6 +12,7 @@ slug: string;
 title: string | null;
 description: string | null;
 heroImage: string | null;
+seo?: ManagedContentSeo;
 category: string | null;
 section: ManagedContentSection;
 order?: number;
@@ -45,6 +46,9 @@ if (managedArticle) {
     order: managedArticle.order,
     source: managedArticle.content,
     origin: "managed",
+    ...(managedArticle.seo
+  ? { seo: managedArticle.seo }
+  : {}),
   };
 }
 

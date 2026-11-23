@@ -43,3 +43,34 @@ export const seo = {
       "Read Bible-based articles exploring Bible prophecy, the Second Coming of Jesus, Christian faith, spiritual growth, family life and practical Christian living.",
   },
 };
+export const seoDefaults = {
+  siteName: "Second Advent Ministries",
+
+  siteUrl: "https://second-advent-ministries.co.ke",
+
+  defaultTitle: seo.home.title,
+
+  defaultDescription: seo.home.description,
+
+  sections: {
+    articles: {
+      titleTemplate: "{title} | Articles | {siteName}",
+      description: seo.articles.description,
+    },
+
+    "bible-study": {
+      titleTemplate: "{title} | Bible Study | {siteName}",
+      description: seo.sections["bible-study"].description,
+    },
+
+    family: {
+      titleTemplate: "{title} | Family Life | {siteName}",
+      description: seo.sections.family.description,
+    },
+
+    health: {
+      titleTemplate: "{title} | Health Corner | {siteName}",
+      description: seo.sections.health.description,
+    },
+  },
+};

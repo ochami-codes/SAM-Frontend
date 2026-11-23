@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 
 import { DEFAULT_CONTENT_METADATA } from "@/src/config/contentMetadata";
 import { useAdminContentMetadata } from "@/src/hooks/content/useAdminContentMetadata";
-
+import { ManagedContentSeo } from "./ManagedContentSeo";
 import type {
   ManagedContent,
   ManagedContentSection,
   ManagedContentStatus,
+  ManagedContentSeo as ManagedContentSeoData,
 } from "@/src/lib/api/managedContent";
 
 import {
@@ -30,6 +31,7 @@ export interface ManagedContentFormData {
   heroImage?: string;
   order?: number;
   status?: ManagedContentStatus;
+  seo?: ManagedContentSeoData;
 }
 
 interface ManagedContentFormProps {
@@ -74,12 +76,16 @@ export function ManagedContentForm({
   const [content, setContent] = useState(
     initialData?.content ?? ""
   );
+  const [seo, setSeo] = useState<ManagedContentSeoData>(
+  () => initialData?.seo ?? {}
+);
 
   useEffect(() => {
     if (!initialData) return;
 
     setMetadata(createInitialValues(initialData));
     setContent(initialData.content);
+    setSeo(initialData.seo ?? {});
   }, [initialData]);
 
   function handleMetadataChange<
@@ -94,6 +100,18 @@ export function ManagedContentForm({
     }));
   }
 
+function handleSeoChange<
+  K extends keyof ManagedContentSeoData
+>(
+  field: K,
+  value: ManagedContentSeoData[K]
+) {
+  setSeo((current) => ({
+    ...current,
+    [field]: value,
+  }));
+}
+
   function handleSubmit(
     event: React.SubmitEvent<HTMLFormElement>
   ) {
@@ -101,6 +119,15 @@ export function ManagedContentForm({
 
     const category = metadata.category.trim();
     const description = metadata.description.trim();
+    const seoTitle = seo.title?.trim();
+const seoDescription = seo.description?.trim();
+const seoImage = seo.image?.trim();
+
+const seoData: ManagedContentSeoData = {
+  ...(seoTitle && { title: seoTitle }),
+  ...(seoDescription && { description: seoDescription }),
+  ...(seoImage && { image: seoImage }),
+};
 
     onSubmit({
       title: metadata.title.trim(),
@@ -129,7 +156,10 @@ export function ManagedContentForm({
 
       ...(mode === "create" && {
         status: metadata.status,
-      }),
+      }),...(Object.keys(seoData).length > 0 && {
+  seo: seoData,
+}),
+
     });
   }
 
@@ -154,7 +184,11 @@ export function ManagedContentForm({
         sections={sections}
         onChange={handleMetadataChange}
       />
-
+     
+     <ManagedContentSeo
+  values={seo}
+  onChange={handleSeoChange}
+/>
       <ManagedContentEditor
         value={content}
         onChange={setContent}

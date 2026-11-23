@@ -14,6 +14,7 @@ export interface StaticContentListItem {
   category: string | null;
   section: ManagedContentSection;
   source: "static";
+  lastModified: Date;
 }
 
 const contentDirectory = path.join(
@@ -133,6 +134,7 @@ async function readMdxFile(
       filePath,
       "utf8"
     );
+    const stats = await fs.stat(filePath);
 
     return {
       id: `static:${section}:${category ?? ""}:${slug}`,
@@ -156,6 +158,7 @@ async function readMdxFile(
         ) ?? category ?? null,
       section,
       source: "static",
+      lastModified: stats.mtime,
     };
   } catch {
     return null;
