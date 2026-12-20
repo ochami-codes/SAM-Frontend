@@ -20,7 +20,7 @@ export default function Footer() {
         </a>
 
         <a
-          href="https://youtube.com/@2adventministries-y8x?si=XhFliTaGLzFkQZj3"
+          href="https://youtube.com/@secondadventministries-y8x?si=peHQ1dA06roQDbbx"
           target="_blank"
           rel="noopener noreferrer"
           className="hover:underline"
@@ -29,7 +29,7 @@ export default function Footer() {
         </a>
 
         <a
-          href="mailto:adventministries2000@gmail.com"
+          href="mailto:info@second-advent-ministries.co.ke"
           className="hover:underline"
         >
           Email Us
